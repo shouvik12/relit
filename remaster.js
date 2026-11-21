@@ -340,6 +340,11 @@ const SPRITE_LIGHTS = {
   PUFF: [1.0, 0.85, 0.6, 3.5, 200], BEXP: [1.0, 0.55, 0.2, 18, 700],
 };
 
+// Per-level air. Outdoors (under a sky ceiling) the fog and dust blend to `out`; indoors back to `in`.
+const ATMOSPHERES = {
+  mars: { fogIn: 0x0b0607, fogOut: 0x5a2a17, densityIn: 0.0006, densityOut: 0.00042, dust: [1.0, 0.6, 0.38], hazeIn: 0.18, hazeOut: 0.6 },
+};
+
 const mapName = (commercial, epi, map) => commercial ? `MAP${String(map).padStart(2, '0')}` : `E${epi}M${map}`;
 
 function buildLevel(wad, assets, epi, map, scene, commercial) {
@@ -750,6 +755,10 @@ export async function run(opts) {
   scene.add(torch, torch.target);
   let torchOn = true;
   const effects = new Effects(scene, coarse);
+  const atmo = ATMOSPHERES[opts.atmosphere] || null;
+  const fogIn = new THREE.Color(atmo ? atmo.fogIn : 0x07060a), fogOut = new THREE.Color(atmo ? atmo.fogOut : 0x07060a);
+  let outdoorMix = 0;
+  if (atmo) { scene.fog.color.copy(fogIn); effects.setDust(atmo.dust, atmo.hazeIn); }
   // car mode: on the car level the player's body is a car, seen from a chase camera
   const car = carMap ? new Car(scene, audio, opts.carModel) : null;
   const driving = () => !!car && !!cur && cur.inLevel && cur.info[2] === carMap;
@@ -1171,6 +1180,12 @@ export async function run(opts) {
     {
       const ps = P[44] | 0;
       audio.frame(camera, H[ps * 5 + 1] - H[ps * 5], H[ps * 5 + 4] === assets.skyflat, eng);
+      if (atmo) { // ease the haze in and out as the player walks under the open sky
+        outdoorMix += ((H[ps * 5 + 4] === assets.skyflat ? 1 : 0) - outdoorMix) * Math.min(1, dt * 1.5);
+        scene.fog.color.copy(fogIn).lerp(fogOut, outdoorMix);
+        scene.fog.density = atmo.densityIn + (atmo.densityOut - atmo.densityIn) * outdoorMix;
+        effects.setDust(atmo.dust, atmo.hazeIn + (atmo.hazeOut - atmo.hazeIn) * outdoorMix);
+      }
     }
 
     // --- post effects

@@ -8,6 +8,8 @@ Relit keeps Doom's original engine running the game, every rule, monster and doo
 
 <p align="center"><sub>The same doorway, same moment, zoomed in. Left: the 1993 renderer. Right: Relit. One key flips between them.</sub></p>
 
+> 🆕 **New: Mars: Tharsis Outpost, an original level built for Relit. Fight from the crater floor through the base and down into an alien vault under the red sky.** [See Mars ↓](#bonus-level-mars-tharsis-outpost)
+>
 > 🆕 **New: Abuse (1995) level 1, the classic side-scroller's alien base rebuilt in first person, wearing Abuse's own wall art.** [See Abuse ↓](#bonus-level-abuse-1995-level-1)
 >
 > 🆕 **New: Snow Mountain, a SuperTuxKart race track turned into a frozen tunnel full of demons.** [See Snow Mountain ↓](#bonus-level-snow-mountain-frozen-tunnel)
@@ -26,7 +28,7 @@ Everything you need is in this repo, including a free game to play.
 
 1. **Get it:** `git clone https://github.com/shouvik12/relit.git`, or click **Code → Download ZIP** and unzip it.
 2. **Open `relit.html`** with a double-click. It runs straight from your disk: no install, no server, no account.
-3. **Pick a mode and press _Play_.** Choose the **Freedoom campaign**, **Quake: Episode 1** (then a level, 1 to 8), **OpenArena: The Other Side**, **Wrecklight: car combat** (then a car), **Snow Mountain: frozen tunnel** or **Abuse (1995): Level 1**. Freedoom is built in, so there's no file to find.
+3. **Pick a mode and press _Play_.** Choose the **Freedoom campaign**, **Quake: Episode 1** (then a level, 1 to 8), **OpenArena: The Other Side**, **Wrecklight: car combat** (then a car), **Snow Mountain: frozen tunnel**, **Abuse (1995): Level 1** or **Mars: Tharsis Outpost**. Freedoom is built in, so there's no file to find.
 
 ```
 relit/
@@ -85,6 +87,7 @@ In Wrecklight you drive instead; its keys are [listed below](#bonus-level-wreckl
 | **OpenArena: The Other Side** (bonus arena) | Built in; pick it on the start screen | ✅ Ready to play |
 | **Snow Mountain: frozen tunnel** (bonus level) | Built in; pick it on the start screen | ✅ Ready to play |
 | **Abuse (1995): Level 1** (bonus level) | Built in; pick it on the start screen | ✅ Ready to play |
+| **Mars: Tharsis Outpost** (bonus level) | Built in; pick it on the start screen | ✅ Ready to play |
 | **Wrecklight** (car combat) | Built in; pick it on the start screen | 🧪 New, still being tuned |
 
 Own the original games? Pick your `doom.wad` or `doom2.wad` and play id Software's original levels with Relit's new look. Your file stays on your machine.
@@ -210,6 +213,27 @@ How it was made:
 
 ---
 
+### Bonus level: Mars, Tharsis Outpost
+
+![The crater floor of Tharsis Outpost under the red Martian sky](docs/mars-crater.jpg)
+
+| | |
+|---|---|
+| ![A base module lined with consoles and lit ceiling panels](docs/mars-module.jpg) | ![Launch control, wall-to-wall screens by the exit](docs/mars-control.jpg) |
+
+An original level made for Relit. You land in a crater on Mars and fight east through a research base: steel-panelled modules full of consoles, server rooms, a second crater with its own landing pad, then down a mining tunnel lit by red guide lights into an alien vault, where a Cyberdemon waits among blue-grid monoliths. The exit is in launch control at the far end.
+
+Relit gives Mars its own air: under the open sky the haze turns rust red and the dust drifts orange, then clears again when you step back inside. The sky is a Martian one too, butterscotch fading to dusk over distant mesas, with Phobos and Deimos overhead and a small sun ringed in blue, as Mars sunsets really are.
+
+**How to play:** open `relit.html`, click **Mars: Tharsis Outpost** and press **Play**. It uses the built-in Freedoom. Find launch control and hit the exit switch.
+
+How it was made:
+- The layout, monsters, weapons and items are Shouvik Palit's own map (`maps/src/mars.wad`).
+- [`tools/mars`](tools/mars) dresses it as a sci-fi base. It works out what each room is (open crater, door, base module, server room, tunnel, vault, launch control) and gives it its own walls, floors, ceilings and light: computer banks, recessed ceiling lights, lit door frames, a landing pad with a beacon on each crater floor, floor lamps, tech columns and fuel canisters. Monsters are turned to face the way you come in.
+- All the art is Freedoom's apart from the sky, which the tool paints itself.
+
+---
+
 ## How it works
 
 ```
@@ -259,6 +283,7 @@ Played your own `doom2.wad` with it? Found a room that looks incredible with the
 - **Stunt Rally 3 cars** LK4 (clarabox, CryHam), XZ (Neubi) and OT (irokrhus), all CC0; converted into `maps/cars/`. See `licenses/stuntrally-cars.txt`.
 - **Quake E1M1–E1M4 map sources** by id Software, released by John Romero under the GPL (2006); converted into `maps/quake-e1.wad`. No Quake art or sound is included.
 - **SuperTuxKart track "Snow Mountain"** by Canis Lupus, converted to SuperTuxKart by sj04736, under the GPL and CC BY-SA; its road shape is converted into `maps/snowmountain.wad`. See `licenses/supertuxkart-snowmountain.txt`. No SuperTuxKart art or sound is included.
+- **Mars: Tharsis Outpost** (`maps/mars.wad`) is an original level by Shouvik Palit, dressed for Relit by `tools/mars`; GPL-2.0-or-later like the rest of Relit.
 - **Abuse** by Crack dot Com, whose data was released into the public domain; level 1's layout and wall tiles are converted into `maps/abuse.wad`. See `licenses/abuse.txt`. Abuse's music and sounds are not included.
 - **OPL music emulation** from DOSBox and Chocolate Doom (GPL-2.0-or-later).
 - **Three.js** (MIT), **earcut** (ISC), **browser_wasi_shim** (MIT/Apache-2.0) and the **Real-ESRGAN** `realesr-general-x4v3` model weights (BSD-3-Clause). See `licenses/`.

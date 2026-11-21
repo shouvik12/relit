@@ -156,3 +156,25 @@ Rebuild (needs the Abuse data folder, freedoom1.wad and zdbsp):
     python3 tools/abuse2doom/abuse2doom.py path/to/abuse/data path/to/abuse/data/levels/level01.spe abuse E1M1 game/freedoom1.wad
     zdbsp -o maps/abuse.wad abuse.raw.wad
     python3 tools/abuse2doom/abuse2doom.py --addtex maps/abuse.wad abuse.tex
+
+## mars.wad: Mars, Tharsis Outpost
+
+- **Source:** an original level by Shouvik Palit, `src/mars.wad` (E1M1, Doom format). Layout, monsters,
+  weapons and items are all his.
+- **Dressed by** `tools/mars/mars2relit.py`, which keeps the layout and gameplay and changes the look:
+  - Each room is read by what it is, not by number, so an edited source map still works: a sky ceiling is
+    the Martian surface, a sector whose floor meets its ceiling is a door, rooms below ground are the
+    excavation (the biggest is the vault), the room with the exit switch is launch control, and the
+    rest are base modules (big) or server rooms (small).
+  - Freedoom tech and rock textures to match, lit 64-unit frames beside every door, recessed light
+    panels in module ceilings, red guide lights in the tunnel floors, glowing glyphs in the vault floor,
+    a landing pad with a pulsing beacon on each big crater floor.
+  - Floor lamps, tech columns and fuel canisters along the walls, never within 200 units of an opening.
+  - Monsters turned to face the opening each room is first reached through.
+  - A painted Mars sky stored in the map file as the `SKY1` picture, so it shows only on this level.
+- Nodes are built with `tools/quake2doom/nodes.py`. The renderer adds the red outdoor haze and orange
+  dust (`atmosphere: 'mars'` in `remaster.js`).
+- Licence: GPL-2.0-or-later.
+
+Rebuild (needs numpy):
+    python3 tools/mars/mars2relit.py maps/src/mars.wad game/freedoom1.wad maps/mars.wad

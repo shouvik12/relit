@@ -92,26 +92,30 @@ export class Effects {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.dust.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('aSeed', new THREE.BufferAttribute(this.dust.seed, 1));
-    this.dustUniforms = { uTorchPos: { value: new THREE.Vector3() }, uTorchDir: { value: new THREE.Vector3(0, 0, -1) }, uTorch: { value: 1 }, uAmbient: { value: 0.2 }, uTime: { value: 0 }, uScale: { value: 600 } };
+    this.dustUniforms = { uTorchPos: { value: new THREE.Vector3() }, uTorchDir: { value: new THREE.Vector3(0, 0, -1) }, uTorch: { value: 1 }, uAmbient: { value: 0.2 }, uTime: { value: 0 }, uScale: { value: 600 },
+      uDustColor: { value: new THREE.Color(1.0, 0.95, 0.85) }, uHaze: { value: 0.12 } };
     const m = new THREE.ShaderMaterial({
       uniforms: this.dustUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute float aSeed; uniform vec3 uTorchPos, uTorchDir; uniform float uTorch, uAmbient, uTime, uScale; varying float vA;
+      vertexShader: `attribute float aSeed; uniform vec3 uTorchPos, uTorchDir; uniform float uTorch, uAmbient, uTime, uScale, uHaze; varying float vA;
         void main(){
           vec3 p = position + vec3(sin(uTime * 0.21 + aSeed) * 6.0, sin(uTime * 0.13 + aSeed * 1.7) * 4.0, cos(uTime * 0.17 + aSeed * 2.3) * 6.0);
           vec4 wp = modelMatrix * vec4(p, 1.0);
           vec3 d = wp.xyz - uTorchPos; float dist = length(d);
           float cone = smoothstep(0.86, 0.97, dot(d / max(dist, 1.0), uTorchDir)) * uTorch * clamp(1.0 - dist / 700.0, 0.0, 1.0);
-          vA = (cone * 0.9 + uAmbient * 0.12) * (0.5 + 0.5 * sin(aSeed * 13.0));
+          vA = (cone * 0.9 + uAmbient * uHaze) * (0.5 + 0.5 * sin(aSeed * 13.0));
           vec4 mv = viewMatrix * wp;
           gl_PointSize = 2.2 * uScale / max(1.0, -mv.z);
           gl_Position = projectionMatrix * mv;
         }`,
-      fragmentShader: `varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = (1.0 - r) * vA; gl_FragColor = vec4(vec3(1.0, 0.95, 0.85) * a, a); }`,
+      fragmentShader: `uniform vec3 uDustColor; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; float a = (1.0 - r) * vA; gl_FragColor = vec4(uDustColor * a, a); }`,
     });
     this.dustPoints = new THREE.Points(g, m); this.dustPoints.frustumCulled = false; this.dustPoints.layers.set(1);
     scene.add(this.dustPoints);
     this.emberClock = 0;
   }
+
+  // tint the drifting dust and set how much of it shows without the flashlight (Mars: thick red dust)
+  setDust(color, haze) { this.dustUniforms.uDustColor.value.setRGB(color[0], color[1], color[2]); this.dustUniforms.uHaze.value = haze; }
 
   setScale(px) { this.glow.uniforms.uScale.value = this.smoke.uniforms.uScale.value = this.dustUniforms.uScale.value = px; }
 

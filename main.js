@@ -47,6 +47,12 @@ async function snowBytes() {
   if (r.ok) return new Uint8Array(await r.arrayBuffer());
   throw new Error('Could not load Snow Mountain (maps/snowmountain.wad)');
 }
+async function marsBytes() {
+  if (window.RELIT_MARS) return gunzip(b64(window.RELIT_MARS));
+  const r = await fetch('maps/mars.wad');
+  if (r.ok) return new Uint8Array(await r.arrayBuffer());
+  throw new Error('Could not load Mars (maps/mars.wad)');
+}
 async function arenaBytes() {
   if (window.RELIT_ARENA) return gunzip(b64(window.RELIT_ARENA));
   const r = await fetch('maps/arena.wad');
@@ -214,6 +220,11 @@ async function start(name, wadBytes) {
       $('loadmsg').textContent = 'Heading into the mountain…';
       wadBytes = appendPwad(wadBytes, await snowBytes());
     }
+    if (level === 'mars') {
+      if (!hasLump(wadBytes, 'E1M1')) throw new Error('Mars needs a Doom 1-style file such as freedoom1.wad, not a Doom II one');
+      $('loadmsg').textContent = 'Landing at Tharsis Outpost…';
+      wadBytes = appendPwad(wadBytes, await marsBytes());
+    }
     if (level === 'abuse') {
       // its walls are Abuse's own tiles, added on top of Freedoom's texture list, so it needs the built-in Freedoom
       if (!hasLump(wadBytes, 'FREEDOOM') || !hasLump(wadBytes, 'E1M1')) throw new Error('the Abuse level adds its art on top of Freedoom, so play it with the built-in Freedoom (remove your own .wad)');
@@ -232,7 +243,7 @@ async function start(name, wadBytes) {
     const ai = await aiBytes();
     await run({
       stage, canvas: $('gl'), weaponCanvas: $('weapon'), fbCanvas: $('fb'),
-      wasmBytes, wadBytes, skill, map, aiBytes: ai, car: level === 'wreck',
+      wasmBytes, wadBytes, skill, map, aiBytes: ai, car: level === 'wreck', atmosphere: level === 'mars' ? 'mars' : null,
       carModel: level === 'wreck' ? await carModelBytes(document.querySelector('input[name=car]:checked')?.value) : null,
       onDrive: (on) => { document.body.classList.toggle('driving', on); $('torch').textContent = on ? 'Headlights' : 'Flashlight'; }, noAO: /[?&]noao\b/.test(location.search),
       onAI: (done, total) => {
